@@ -1,1 +1,1 @@
-<?php echo "API v1";
+<?php echo "{\"status\":\"ok\"}";
