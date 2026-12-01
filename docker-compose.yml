@@ -1,0 +1,46 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: payment_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - payment_net
+
+  php:
+    build:
+      context: .
+      dockerfile: ./docker/php/Dockerfile
+    container_name: payment_php
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - payment_net
+
+  db:
+    image: postgres:16-alpine
+    container_name: payment_db
+    environment:
+      POSTGRES_DB: payment_core
+      POSTGRES_USER: payment_user
+      POSTGRES_PASSWORD: secret_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - payment_net
+
+volumes:
+  pg_data:
+
+networks:
+  payment_net:
+    driver: bridge
